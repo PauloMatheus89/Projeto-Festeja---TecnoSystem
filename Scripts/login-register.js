@@ -12,47 +12,47 @@ let itens = JSON.parse(localStorage.getItem('dbfunc')) ?? []
 const getItensBD = () => JSON.parse(localStorage.getItem('dbfunc')) ?? []
 const setItensBD = () => localStorage.setItem('dbfunc', JSON.stringify(itens))
 
+// validação de CNPJ repetidos
+let cnpjsCadastrados = JSON.parse(localStorage.getItem("cnpjsCadastrados")) || [];
+
+
 botaoRegistrar.addEventListener('click', e => {
-    e.preventDefault()
+    e.preventDefault();
 
-    itens = getItensBD()
+    const cnpj = inputCNPJ.value.trim();
 
+    if (!cnpj) {
+        alert("⚠️ Informe um CNPJ!");
+        return;
+    }
+
+    // verifica se já foi cadastrado
+    if (cnpjsCadastrados.includes(cnpj)) {
+        alert("❌ Este CNPJ já foi cadastrado!");
+        return;
+    }
+
+    // adiciona o usuário ao localStorage
+    itens = getItensBD();
     itens.push({
         nome: inputNome.value,
-        cnpj: inputCNPJ.value,
+        cnpj: cnpj,
         email: inputEmail.value,
         senha: inputSenha.value
     });
+    setItensBD();
 
-    setItensBD()
+    // adiciona o CNPJ à lista de cadastrados
+    cnpjsCadastrados.push(cnpj);
+    localStorage.setItem("cnpjsCadastrados", JSON.stringify(cnpjsCadastrados));
 
-    alert("Registro salvo com sucesso!")
+    alert("✅ Registro salvo com sucesso!");
 
-    // limpar campos
-    inputNome.value = ''
-    inputCNPJ.value = ''
-    inputEmail.value = ''
-    inputSenha.value = ''
+    // limpa os campos
+    inputNome.value = '';
+    inputCNPJ.value = '';
+    inputEmail.value = '';
+    inputSenha.value = '';
 });
-
-botaoLogin.addEventListener('click', E => {
-    E.preventDefault();
-
-    itens = getItensBD()
-
-    const emailDigitado = inputEmaiLLogin.value;
-    const senhaDigitada = inputSenhaLogin.value;
-
-    const usuarioValido = itens.find(reg => reg.email === emailDigitado && reg.senha === senhaDigitada )
-
-    if(usuarioValido)
-    {
-        alert("Login bem-sucedido")
-        window.location.href = "home.html"
-    }
-    else{
-        alert("Email ou senha incorretos")
-    }
-})
 
 
